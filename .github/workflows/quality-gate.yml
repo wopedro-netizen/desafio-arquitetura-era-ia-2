@@ -6,4 +6,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env && docker compose up -d --build --wait
+      - if: failure()
+        run: docker compose logs
       - run: python3 evals/gate.py
