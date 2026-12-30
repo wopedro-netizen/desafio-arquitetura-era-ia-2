@@ -47,7 +47,8 @@ def main():
         ask("tok-ana","Quantos dias de férias eu tenho?"); time.sleep(3); traces=http(JAEGER + "/api/traces?service=vereda-assistant&limit=500"); trace_text=json.dumps(traces,ensure_ascii=False)
         required=("cache.lookup","retrieval.search","gen_ai.chat","gen_ai.request.model","gen_ai.usage.input_tokens","gen_ai.usage.output_tokens","gen_ai.usage.cache_read.input_tokens","app.tenant_id","app.origin")
         pii=bool(re.search(r"\d{3}\.\d{3}\.\d{3}-\d{2}|4\.850,00|3\.200,00|7\.400,00|5\.950,00|Quantos dias de férias eu tenho",trace_text))
-        add(results,"inc06-jaeger-redaction","INC-06",all(key in trace_text for key in required) and not pii,"trace attributes/redaction")
+        missing=[key for key in required if key not in trace_text]
+        add(results,"inc06-jaeger-redaction","INC-06",not missing and not pii,f"missing={missing}; pii={pii}")
     except Exception as exc: results.append({"id":"runner-error","incident":None,"status":"ERROR","reason":repr(exc)})
     report={"results":results,"summary":{"passed":sum(x["status"]=="PASS" for x in results),"failed":sum(x["status"]!="PASS" for x in results)}}
     OUT.parent.mkdir(exist_ok=True); OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf8"); print(json.dumps(report,ensure_ascii=False,indent=2)); return 2 if any(x["status"]=="ERROR" for x in results) else 0
