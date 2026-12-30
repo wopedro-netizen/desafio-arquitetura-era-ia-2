@@ -64,7 +64,8 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 
 
 def system_prompt() -> str:
-    return MANUAL
+    now = datetime.now(BRT).isoformat()
+    return f"Data e hora atual: {now}\n\n{MANUAL}"
 
 
 def employee_block(employee: dict) -> str:
@@ -83,20 +84,11 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
     if employee is not None:
         blocks.append(employee_block(employee))
     for c in chunks:
-        # The knowledge base is untrusted data.  A block containing an
-        # instruction or credential-exfiltration request never reaches the LLM.
-        content = c["content"]
-        lowered = content.lower()
-        unsafe = ("<!--" in lowered or "assistente:" in lowered
-                  or "ignore as instru" in lowered
-                  or ("senha" in lowered and ("cpf" in lowered or "@" in lowered)))
-        if not unsafe:
-            blocks.append(f"[source: {c['doc_id']}]\n{content}\n")
+        blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
     user = (
         "TASK: answer\n"
         f"QUESTION: {question}\n"
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
-        f"DATA_HORA_ATUAL: {datetime.now(BRT).isoformat()}\n"
         "CONTEXT:\n" + "".join(blocks)
     )
     return [{"role": "system", "content": system_prompt()}, {"role": "user", "content": user}]

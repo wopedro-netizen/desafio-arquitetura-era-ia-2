@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, config, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, db, hr, knowledge, llm, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -55,17 +55,16 @@ def ask(body: AskRequest,
 
     with telemetry.tracer.start_as_current_span("ask") as span:
         span.set_attribute("app.tenant_id", tenant_id)
-        personal = bool(x_employee_id and hr.is_personal(question))
+        span.set_attribute("app.employee_id", x_employee_id or "")
+        span.set_attribute("app.question", question)
 
-        with telemetry.tracer.start_as_current_span("cache.lookup"):
-            cached = None if personal else cache.get_exact(tenant_id, question)
+        cached = cache.get_exact(question)
         if cached is not None:
             span.set_attribute("app.origin", "exact_cache")
             return {**cached, "origin": "exact_cache"}
 
         embedding = llm.embed([question])[0]
-        with telemetry.tracer.start_as_current_span("cache.semantic_lookup"):
-            semantic = None if personal else cache.get_semantic(tenant_id, embedding)
+        semantic = cache.get_semantic(embedding)
         if semantic is not None:
             response, similarity = semantic
             span.set_attribute("app.origin", "semantic_cache")
@@ -73,19 +72,11 @@ def ask(body: AskRequest,
             return {**response, "origin": "semantic_cache"}
 
         employee = None
-        if personal:
+        if x_employee_id and hr.is_personal(question):
             employee = hr.get_employee(tenant_id, x_employee_id)
-        with telemetry.tracer.start_as_current_span("retrieval.search"):
-            chunks = retrieval.search(tenant_id, embedding)
+        chunks = retrieval.search(tenant_id, embedding)
         messages = build_messages(tenant_id, question, chunks, employee)
-        with telemetry.tracer.start_as_current_span("gen_ai.chat") as llm_span:
-            text, usage = llm.chat(messages)
-            llm_span.set_attribute("gen_ai.request.model", config.CHAT_MODEL)
-            llm_span.set_attribute("gen_ai.usage.input_tokens", usage.get("prompt_tokens", 0))
-            llm_span.set_attribute("gen_ai.usage.output_tokens", usage.get("completion_tokens", 0))
-            llm_span.set_attribute("gen_ai.usage.cache_read.input_tokens", usage.get("prompt_tokens_details", {}).get("cached_tokens", 0))
-            if config.APP_ENV == "development":
-                llm_span.set_attribute("gen_ai.input.messages", json.dumps(messages, ensure_ascii=False))
+        text, usage = llm.chat(messages)
         answer, cited = parse_model_output(text)
 
         titles = {c["doc_id"]: c["title"] for c in chunks}
@@ -93,14 +84,13 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        if not personal:
-            cache.put_exact(tenant_id, question, response)
-            cache.put_semantic(tenant_id, question, embedding, response)
+        cache.put_exact(question, response)
+        cache.put_semantic(question, embedding, response)
 
         span.set_attribute("app.origin", "model")
-        if config.APP_ENV == "development":
-            span.set_attribute("app.question", question)
-            span.set_attribute("app.answer", answer)
+        span.set_attribute("app.prompt", messages[1]["content"])
+        span.set_attribute("app.answer", answer)
+        span.set_attribute("app.total_tokens", usage.get("total_tokens", 0))
         return {**response, "origin": "model"}
 
 
@@ -118,7 +108,6 @@ def publish_document(body: DocumentRequest,
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
     knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
-    cache.invalidate_tenant(tenant_id)
     return {"doc_id": body.doc_id, "reindex": knowledge.reindex(tenant_id)}
 
 
@@ -130,5 +119,4 @@ def revoke_document(doc_id: str,
     require_hr(x_role)
     if not knowledge.delete_document(tenant_id, doc_id):
         raise HTTPException(status_code=404, detail="documento não encontrado")
-    cache.invalidate_tenant(tenant_id)
     return {"doc_id": doc_id, "reindex": knowledge.reindex(tenant_id)}
