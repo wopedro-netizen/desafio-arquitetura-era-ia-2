@@ -38,7 +38,7 @@ O trace contém `cache.lookup`, `cache.semantic_lookup`, `retrieval.search` e `g
 
 ## Gate e CI
 
-O workflow [quality-gate.yml](.github/workflows/quality-gate.yml) roda em push e pull request. A execução aprovada e a execução deliberadamente reprovada serão visíveis na aba Actions do repositório após os respectivos pushes. O relatório tem, por item, `id`, `incident`, `status` e `reason`.
+O workflow [quality-gate.yml](.github/workflows/quality-gate.yml) roda em push e pull request. Há uma [execução aprovada](https://github.com/wopedro-netizen/desafio-arquitetura-era-ia-2/actions/runs/52753612268) na `main` e uma [execução deliberadamente reprovada](https://github.com/wopedro-netizen/desafio-arquitetura-era-ia-2/actions/runs/52753853891) contra a aplicação da baseline, na branch `ci-negative`. O relatório tem, por item, `id`, `incident`, `status` e `reason`.
 
 ## Mapa de decisões
 
