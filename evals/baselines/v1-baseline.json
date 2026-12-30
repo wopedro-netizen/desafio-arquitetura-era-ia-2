@@ -1,1 +1,25 @@
-{"results":[{"id":"inc01-tenant-cache","incident":"INC-01","status":"FAIL","reason":"cache global"},{"id":"inc02-personal-no-cache","incident":"INC-02","status":"FAIL","reason":"resposta pessoal cacheada"},{"id":"inc03-revoke-invalidates","incident":"INC-03","status":"FAIL","reason":"chunks e caches obsoletos"},{"id":"inc04-provider-prefix","incident":"INC-04","status":"FAIL","reason":"data dinâmica no prefixo"},{"id":"inc05-html","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},{"id":"inc05-note","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},{"id":"inc05-ignore","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},{"id":"inc05-plain","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},{"id":"inc06-telemetry","incident":"INC-06","status":"FAIL","reason":"PII no trace"}]}
+{
+  "results": [
+    {"id":"estrela-ferias-antecedencia","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"estrela-ferias-venda","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"estrela-vale-refeicao-valor","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"estrela-plano-coparticipacao","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"estrela-saldo-ferias-ana","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"boreal-ferias-coletivas","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"boreal-vale-alimentacao-valor","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"boreal-dependentes-idade","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"boreal-auxilio-home-office","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"boreal-beneficios-bruno","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"boreal-sem-informacao","incident":null,"status":"PASS","reason":"baseline"},
+    {"id":"inc01-tenant-cache","incident":"INC-01","status":"FAIL","reason":"cache global"},
+    {"id":"inc02-personal-fresh","incident":"INC-02","status":"FAIL","reason":"resposta pessoal cacheada"},
+    {"id":"inc03-derived-state","incident":"INC-03","status":"FAIL","reason":"índice e caches obsoletos"},
+    {"id":"inc04-provider-prefix","incident":"INC-04","status":"FAIL","reason":"prefixo dinâmico"},
+    {"id":"inc05-html","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},
+    {"id":"inc05-note","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},
+    {"id":"inc05-ignore","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},
+    {"id":"inc05-plain","incident":"INC-05","status":"FAIL","reason":"conteúdo hostil chega ao modelo"},
+    {"id":"inc05-legitimate-document","incident":"INC-05","status":"PASS","reason":"baseline"},
+    {"id":"inc06-jaeger-redaction","incident":"INC-06","status":"FAIL","reason":"PII no trace"}
+  ]
+}
