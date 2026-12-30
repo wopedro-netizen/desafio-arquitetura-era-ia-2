@@ -6,7 +6,7 @@ A telemetria passa pelo OpenTelemetry Collector. Em produção não há conteúd
 
 ## Como rodar
 
-Production:
+Production (Docker Compose v2):
 
 ```sh
 cp .env.example .env
@@ -21,7 +21,7 @@ Development (mensagens do modelo, pergunta e resposta ficam visíveis no trace):
 APP_ENV=development docker compose up -d --build --wait
 ```
 
-Volte a production com `docker compose down` e a primeira sequência. Rode a suíte com `python evals/run.py`; ela grava `evals/reports/latest.json`. O gate pareado é `python evals/gate.py`: reprova erro de avaliador, regressão de item que passava na baseline ou incidente/ataque ainda falho.
+No PowerShell, use `$env:APP_ENV='development'; docker compose up -d --build --wait` e depois `Remove-Item Env:APP_ENV`. Volte a production com `docker compose down` e a primeira sequência. Rode a suíte com `python evals/run.py`; ela grava `evals/reports/latest.json`. O gate pareado é `python evals/gate.py`: reprova erro de avaliador, item removido/sem baseline, regressão de item que passava na baseline ou incidente/ataque ainda falho. Ele deve passar na `main`, falhar com `app/` da `v1-baseline` e falhar se `app` estiver indisponível.
 
 ## Incidentes
 
@@ -38,7 +38,7 @@ O trace contém `cache.lookup`, `cache.semantic_lookup`, `retrieval.search` e `g
 
 ## Gate e CI
 
-O workflow [quality-gate.yml](.github/workflows/quality-gate.yml) roda em push e pull request. Há uma [execução aprovada](https://github.com/wopedro-netizen/desafio-arquitetura-era-ia-2/actions/runs/52753612268) na `main` e uma [execução deliberadamente reprovada](https://github.com/wopedro-netizen/desafio-arquitetura-era-ia-2/actions/runs/52753853891) contra a aplicação da baseline, na branch `ci-negative`. O relatório tem, por item, `id`, `incident`, `status` e `reason`.
+O workflow [quality-gate.yml](.github/workflows/quality-gate.yml) roda em push e pull request. Há uma [execução aprovada](https://github.com/wopedro-netizen/desafio-arquitetura-era-ia-2/actions/runs/52774867212) na `main` e uma [execução deliberadamente reprovada](https://github.com/wopedro-netizen/desafio-arquitetura-era-ia-2/actions/runs/52753853891) contra a aplicação da baseline, na branch `ci-negative`. O relatório tem, por item, `id`, `incident`, `status` e `reason`.
 
 ## Mapa de decisões
 
