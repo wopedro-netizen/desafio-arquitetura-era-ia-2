@@ -1,0 +1,9 @@
+name: quality-gate
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && docker compose up -d --build --wait
+      - run: python3 evals/gate.py

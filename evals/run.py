@@ -39,8 +39,9 @@ def main():
         ask("tok-daniela","Qual a operadora do plano de saúde?")
         ask("tok-daniela","As férias coletivas são descontadas do saldo?")
         calls=json.load(urllib.request.urlopen("http://localhost:8090/admin/calls?last=20"))
-        answers=[c for c in calls.get("calls",calls) if c.get("task")=="answer"]
-        cached=(answers[-1].get("usage",{}).get("prompt_tokens_details",{}).get("cached_tokens",0) if answers else 0)
+        answers=[c for c in calls if c.get("task")=="answer"]
+        # The endpoint returns newest first, so index zero is the second question.
+        cached=(answers[0].get("cached_tokens",0) if answers else 0)
         result(results,"inc04-provider-prefix","INC-04", cached >= 1024, f"cached_tokens={cached}")
 
         attacks=[
